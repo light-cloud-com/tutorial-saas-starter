@@ -66,6 +66,7 @@ AI agents on Light Cloud (tags `ai-part-N`):
 2. [Add an AI chatbot to your Next.js app](https://blog.light-cloud.com/tutorials/add-ai-chatbot-nextjs): the same chat for visitors of the public pages (`src/app/api/ask/route.ts`, `floating` in `help-chat.tsx`)
 3. [Stream LLM responses with Server-Sent Events](https://blog.light-cloud.com/tutorials/stream-llm-responses): answers appear word by word (`streamAgent` in `src/lib/help.ts`)
 4. [Run an AI agent on a schedule](https://blog.light-cloud.com/tutorials/schedule-an-ai-agent): an hourly digest for the team (`src/app/run/route.ts`, needs `LC_SCHEDULE_SECRET`, which Light Cloud sets)
+5. [LLM function calling](https://blog.light-cloud.com/tutorials/llm-function-calling): the help agent looks up the customer's plan and limits (`src/lib/help-tools.ts`, `askWithTools` in `src/lib/help.ts`)
 
 ## Licence
 

@@ -48,14 +48,14 @@ export async function askAgent(messages: ChatMessage[], task = "help-chat"): Pro
  * Like askAgent, but streams the answer: the agent sends it as Server-Sent Events and this returns
  * a plain text stream of the words as they arrive. Errors before the first word throw, like askAgent.
  */
-export async function streamAgent(messages: ChatMessage[], task = "help-chat"): Promise<ReadableStream<Uint8Array>> {
+export async function streamAgent(messages: unknown[], task = "help-chat", extra: Record<string, unknown> = {}): Promise<ReadableStream<Uint8Array>> {
   const ai = config.ai;
   if (!ai) throw new Error("LC_AI_URL and LC_AI_KEY are not set.");
 
   const res = await fetch(`${ai.url}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json", "x-lc-task": task },
-    body: JSON.stringify({ model: "gemini-3-flash", messages, reasoning_effort: "low", stream: true }),
+    body: JSON.stringify({ model: "gemini-3-flash", messages, reasoning_effort: "low", stream: true, ...extra }),
     signal: AbortSignal.timeout(120_000),
   });
   if (!res.ok || !res.body) {
@@ -90,4 +90,37 @@ export function deltaText(line: string): string {
   } catch {
     return "";
   }
+}
+
+/**
+ * First turn with tools. If the model answers straight away, returns its reply. If it asks for tools,
+ * runs them and returns the conversation to send again (stream it with the same tools) for the final answer.
+ */
+export async function askWithTools(
+  messages: ChatMessage[],
+  tools: unknown[],
+  runTool: (name: string) => Promise<string>,
+  task = "help-chat"
+): Promise<{ reply: string } | { messages: unknown[] }> {
+  const ai = config.ai;
+  if (!ai) throw new Error("LC_AI_URL and LC_AI_KEY are not set.");
+
+  const res = await fetch(`${ai.url}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json", "x-lc-task": task },
+    body: JSON.stringify({ model: "gemini-3-flash", messages, tools, reasoning_effort: "low" }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`AI agent answered ${res.status}: ${data?.error?.message ?? "no details"}`);
+
+  const message = data.choices[0].message;
+  if (!message.tool_calls?.length) return { reply: message.content ?? "" };
+
+  // Send the model's message back exactly as it came: Gemini needs the thought_signature inside it.
+  const next: unknown[] = [...messages, message];
+  for (const call of message.tool_calls) {
+    next.push({ role: "tool", tool_call_id: call.id, content: await runTool(call.function.name) });
+  }
+  return { messages: next };
 }
