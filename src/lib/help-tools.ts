@@ -11,7 +11,7 @@ export const helpTools = [
     function: {
       name: "get_workspace",
       description:
-        "Look up the signed-in customer's own workspace: its plan, and how many projects and members it has against the plan's limits. Call it whenever a question depends on the customer's own account.",
+        "Look up the signed-in customer's own workspace: its plan, and how many projects and members it has against the plan's limits. Call it for every question that depends on the customer's own account, even if you called it earlier in the conversation. Never guess these numbers.",
       parameters: { type: "object", properties: {}, required: [] },
     },
   },
