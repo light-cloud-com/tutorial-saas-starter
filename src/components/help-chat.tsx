@@ -36,7 +36,7 @@ export function HelpChat({ appName }: { appName: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({ error: "Help is not available right now. Email support instead." }));
       if (!res.ok) throw new Error(data.error);
       setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (err) {

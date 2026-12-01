@@ -18,6 +18,7 @@ export async function POST(request: Request) {
     return Response.json({ reply: await askAgent(messages) });
   } catch (err) {
     console.error(`Help chat failed: ${(err as Error).message}`);
-    return jsonError(502, "Help is not available right now. Email support instead.");
+    // 503, not 502: the edge replaces a 502 from the app with its own HTML error page.
+    return jsonError(503, "Help is not available right now. Email support instead.");
   }
 }
