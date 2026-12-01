@@ -17,7 +17,9 @@ export function HelpChat({ appName }: { appName: string }) {
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [messages, busy]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages, busy]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -81,7 +83,9 @@ export function HelpChat({ appName }: { appName: string }) {
             id="help-question"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send(e)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) send(e);
+            }}
             placeholder="Ask a question"
             maxLength={2000}
             rows={1}
