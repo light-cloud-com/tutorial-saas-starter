@@ -1,11 +1,12 @@
 // Tools the in-app help agent may call: lookups of the signed-in customer's own workspace.
 // The model asks for a tool by name; this code runs it with the session's workspace, never one the model names.
 import { count, eq } from "drizzle-orm";
+import type OpenAI from "openai";
 import { db, schema } from "./db";
 import { getPlan } from "./plans";
 import { countProjects } from "./projects";
 
-export const helpTools = [
+export const helpTools: OpenAI.ChatCompletionTool[] = [
   {
     type: "function",
     function: {
