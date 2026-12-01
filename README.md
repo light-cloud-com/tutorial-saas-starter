@@ -62,7 +62,7 @@ None of these reach the browser.
 
 AI agents on Light Cloud (tags `ai-part-N`):
 
-1. [How to deploy an AI agent: from console to live URL](https://blog.light-cloud.com/tutorials/deploy-an-ai-agent): the Help chat (`src/lib/help.ts`, `src/app/api/help/route.ts`, `src/components/help-chat.tsx`) and the agent's help page (`docs/support/rota-planner-help.md`)
+1. [How to deploy an AI agent: from console to live URL](https://blog.light-cloud.com/agentic-ai/deploy-an-ai-agent): the Help chat (`src/lib/help.ts`, `src/app/api/help/route.ts`, `src/components/help-chat.tsx`) and the agent's help page (`docs/support/rota-planner-help.md`)
 
 ## Licence
 
