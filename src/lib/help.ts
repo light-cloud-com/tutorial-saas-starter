@@ -21,8 +21,8 @@ export function readChat(body: unknown): ChatMessage[] | null {
   return messages.at(-1)?.role === "user" ? messages : null;
 }
 
-/** Sends the conversation to the agent and returns its answer. */
-export async function askAgent(messages: ChatMessage[]): Promise<string> {
+/** Sends the conversation to the agent and returns its answer. `task` names the kind of request in the agent's Usage tab. */
+export async function askAgent(messages: ChatMessage[], task = "help-chat"): Promise<string> {
   const ai = config.ai;
   if (!ai) throw new Error("LC_AI_URL and LC_AI_KEY are not set.");
 
@@ -32,7 +32,7 @@ export async function askAgent(messages: ChatMessage[]): Promise<string> {
       Authorization: `Bearer ${ai.key}`,
       "Content-Type": "application/json",
       // Names this kind of request, so the agent's Usage tab shows its cost on its own line.
-      "x-lc-task": "help-chat",
+      "x-lc-task": task,
     },
     body: JSON.stringify({ model: "gemini-3-flash", messages }),
     signal: AbortSignal.timeout(60_000),

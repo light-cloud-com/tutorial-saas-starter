@@ -1,6 +1,6 @@
 "use client";
 
-import { LifeBuoy, SendHorizontal } from "lucide-react";
+import { LifeBuoy, MessageCircle, SendHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -9,8 +9,12 @@ import { cn } from "@/lib/utils";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-/** A Help item in the sidebar that opens a chat with the app's AI support agent. */
-export function HelpChat({ appName }: { appName: string }) {
+/**
+ * A chat with the app's AI support agent. In the app it is the sidebar's Help item and posts to /api/help;
+ * on the public pages (`floating`) it is a round button in the corner and posts to /api/ask.
+ */
+export function HelpChat({ appName, floating = false }: { appName: string; floating?: boolean }) {
+  const endpoint = floating ? "/api/ask" : "/api/help";
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +35,7 @@ export function HelpChat({ appName }: { appName: string }) {
     setError(null);
     setBusy(true);
     try {
-      const res = await fetch("/api/help", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next }),
@@ -48,9 +52,15 @@ export function HelpChat({ appName }: { appName: string }) {
 
   return (
     <Sheet>
-      <SheetTrigger className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4">
-        <LifeBuoy aria-hidden /> Help
-      </SheetTrigger>
+      {floating ? (
+        <SheetTrigger className="fixed right-5 bottom-5 z-40 flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none [&_svg]:size-5">
+          <MessageCircle aria-hidden /> Questions?
+        </SheetTrigger>
+      ) : (
+        <SheetTrigger className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-4">
+          <LifeBuoy aria-hidden /> Help
+        </SheetTrigger>
+      )}
       <SheetContent side="right" aria-describedby={undefined} className="w-[26rem] max-w-[92vw] gap-0">
         <div className="border-b px-4 py-3 pr-12">
           <SheetTitle className="text-base font-semibold">Ask {appName}</SheetTitle>
@@ -59,7 +69,9 @@ export function HelpChat({ appName }: { appName: string }) {
 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm" aria-live="polite">
           {messages.length === 0 && (
-            <p className="text-muted-foreground">Ask about plans, billing, inviting your team, API keys or your account.</p>
+            <p className="text-muted-foreground">
+              {floating ? "Ask about plans, prices and what you can do with it." : "Ask about plans, billing, inviting your team, API keys or your account."}
+            </p>
           )}
           {messages.map((m, i) => (
             <p

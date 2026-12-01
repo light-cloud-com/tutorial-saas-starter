@@ -1,6 +1,7 @@
+import { HelpChat } from "@/components/help-chat";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { config } from "@/lib/config";
+import { config, helpEnabled } from "@/lib/config";
 import { getSession } from "@/lib/session";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
         {children}
       </main>
       <SiteFooter appName={config.appName} />
+      {helpEnabled && <HelpChat appName={config.appName} floating />}
     </div>
   );
 }
