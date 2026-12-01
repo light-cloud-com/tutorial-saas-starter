@@ -65,7 +65,7 @@ AI agents on Light Cloud (tags `ai-part-N`):
 1. [How to deploy an AI agent: from console to live URL](https://blog.light-cloud.com/tutorials/deploy-an-ai-agent): the Help chat (`src/lib/help.ts`, `src/app/api/help/route.ts`, `src/components/help-chat.tsx`) and the agent's help page (`docs/support/rota-planner-help.md`)
 2. [Add an AI chatbot to your Next.js app](https://blog.light-cloud.com/tutorials/add-ai-chatbot-nextjs): the same chat for visitors of the public pages (`src/app/api/ask/route.ts`, `floating` in `help-chat.tsx`)
 3. [Stream LLM responses with Server-Sent Events](https://blog.light-cloud.com/tutorials/stream-llm-responses): answers appear word by word (`streamAgent` in `src/lib/help.ts`)
-4. [Run an AI agent on a schedule](https://blog.light-cloud.com/tutorials/schedule-an-ai-agent): an hourly digest for the team (`src/app/run/route.ts`, needs `LC_SCHEDULE_SECRET`, which Light Cloud sets)
+4. Hourly digest (no blog post yet): an hourly summary for the team (`src/app/run/route.ts`, needs `LC_SCHEDULE_SECRET`, which Light Cloud sets)
 5. [LLM function calling](https://blog.light-cloud.com/tutorials/llm-function-calling): the help agent looks up the customer's plan and limits (`src/lib/help-tools.ts`, `askWithTools` in `src/lib/help.ts`)
 6. [Give your AI chatbot memory with PostgreSQL](https://blog.light-cloud.com/tutorials/ai-chatbot-memory-postgres): the conversation is saved per customer (`help_message` table, `drizzle/0001_help_messages.sql`, `src/lib/help-history.ts`)
 7. [Use the OpenAI SDK with Gemini](https://blog.light-cloud.com/tutorials/openai-sdk-with-gemini): the agent calls go through the `openai` package with Light Cloud's address (`src/lib/help.ts`)
