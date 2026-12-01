@@ -50,6 +50,7 @@ Open <http://localhost:3000> and sign up. Until you set `RESEND_API_KEY`, emails
 | `RESEND_API_KEY`, `EMAIL_FROM` | Part 2 | Send emails through Resend and turn on email verification |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS` | Part 3 | Turn on billing. All four are needed |
 | `APP_URL` | Part 4 | The public URL, once the app has its own domain |
+| `LC_AI_URL`, `LC_AI_KEY` | AI help chat | Turn on the Help chat, answered by a Light Cloud AI agent. Both are on the agent's Connect tab |
 | `ADMIN_EMAILS` | Optional | More admin accounts, comma-separated |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional | GitHub and Google sign-in |
 
@@ -58,6 +59,10 @@ None of these reach the browser.
 ## Tutorials
 
 1. [Deploy your app and database](https://blog.light-cloud.com/tutorials/start-a-saas-part-1-deploy)
+
+AI agents on Light Cloud (tags `ai-part-N`):
+
+1. [How to deploy an AI agent: from console to live URL](https://blog.light-cloud.com/tutorials/deploy-an-ai-agent): the Help chat (`src/lib/help.ts`, `src/app/api/help/route.ts`, `src/components/help-chat.tsx`) and the agent's help page (`docs/support/rota-planner-help.md`)
 
 ## Licence
 

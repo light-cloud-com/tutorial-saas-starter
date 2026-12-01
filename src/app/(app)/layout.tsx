@@ -1,12 +1,13 @@
 import { FolderKanban, LayoutDashboard, Settings } from "lucide-react";
 import { redirect } from "next/navigation";
+import { HelpChat } from "@/components/help-chat";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
 import { NavLink } from "@/components/nav-link";
 import { Button } from "@/components/ui/button";
 import { UserMenu } from "@/components/user-menu";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
-import { config } from "@/lib/config";
+import { config, helpEnabled } from "@/lib/config";
 import { getPlan } from "@/lib/plans";
 import { isPlatformAdmin, listWorkspaces, requireUser, requireWorkspace } from "@/lib/session";
 import { stopImpersonatingAction } from "./actions";
@@ -29,7 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <NavLink href="/projects"><FolderKanban aria-hidden /> Projects</NavLink>
         <NavLink href="/settings"><Settings aria-hidden /> Settings</NavLink>
       </nav>
-      <div className="mt-auto border-t pt-3">
+      {helpEnabled && <div className="mt-auto"><HelpChat appName={config.appName} /></div>}
+      <div className={helpEnabled ? "border-t pt-3" : "mt-auto border-t pt-3"}>
         <UserMenu name={user.name} email={user.email} isAdmin={isPlatformAdmin(user)} />
       </div>
     </div>

@@ -6,6 +6,8 @@ const stripeSecretKey = env("STRIPE_SECRET_KEY");
 const stripeWebhookSecret = env("STRIPE_WEBHOOK_SECRET");
 const stripePricePro = env("STRIPE_PRICE_PRO");
 const stripePriceBusiness = env("STRIPE_PRICE_BUSINESS");
+const aiUrl = env("LC_AI_URL");
+const aiKey = env("LC_AI_KEY");
 
 export const config = {
   appName: env("APP_NAME") ?? "Your App",
@@ -28,6 +30,8 @@ export const config = {
           prices: { pro: stripePricePro, business: stripePriceBusiness },
         }
       : undefined,
+  // The help chat's AI agent on Light Cloud (its Connect tab shows both values).
+  ai: aiUrl && aiKey ? { url: aiUrl.replace(/\/+$/, ""), key: aiKey } : undefined,
 };
 
 function oauth(prefix: string) {
@@ -38,6 +42,7 @@ function oauth(prefix: string) {
 
 export const emailEnabled = Boolean(config.email.resendApiKey);
 export const billingEnabled = Boolean(config.stripe);
+export const helpEnabled = Boolean(config.ai);
 
 /** Social sign-in buttons to show: only the providers whose client id and secret are both set. */
 export const socialProviders = (["github", "google"] as const).filter((p) => config[p]);
