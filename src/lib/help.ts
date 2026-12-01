@@ -42,3 +42,51 @@ export async function askAgent(messages: ChatMessage[], task = "help-chat"): Pro
   if (!res.ok) throw new Error(`AI agent answered ${res.status}: ${data?.error?.message ?? "no details"}`);
   return data.choices[0].message.content;
 }
+
+/**
+ * Like askAgent, but streams the answer: the agent sends it as Server-Sent Events and this returns
+ * a plain text stream of the words as they arrive. Errors before the first word throw, like askAgent.
+ */
+export async function streamAgent(messages: ChatMessage[], task = "help-chat"): Promise<ReadableStream<Uint8Array>> {
+  const ai = config.ai;
+  if (!ai) throw new Error("LC_AI_URL and LC_AI_KEY are not set.");
+
+  const res = await fetch(`${ai.url}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json", "x-lc-task": task },
+    body: JSON.stringify({ model: "gemini-3-flash", messages, stream: true }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!res.ok || !res.body) {
+    const data = await res.json().catch(() => null);
+    throw new Error(`AI agent answered ${res.status}: ${data?.error?.message ?? "no details"}`);
+  }
+
+  const encoder = new TextEncoder();
+  let buffer = "";
+  return res.body.pipeThrough(new TextDecoderStream()).pipeThrough(
+    new TransformStream<string, Uint8Array>({
+      // Each event is a line "data: {json}"; a chunk from the network can end mid-line, so keep the rest.
+      transform(chunk, controller) {
+        buffer += chunk;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const text of lines.map(deltaText)) if (text) controller.enqueue(encoder.encode(text));
+      },
+      flush(controller) {
+        const text = deltaText(buffer);
+        if (text) controller.enqueue(encoder.encode(text));
+      },
+    })
+  );
+}
+
+/** The new text in one Server-Sent Events line, or "" for anything else (blank lines, [DONE]). */
+export function deltaText(line: string): string {
+  if (!line.startsWith("data: ") || line === "data: [DONE]") return "";
+  try {
+    return JSON.parse(line.slice(6)).choices?.[0]?.delta?.content ?? "";
+  } catch {
+    return "";
+  }
+}

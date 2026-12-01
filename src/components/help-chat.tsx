@@ -40,9 +40,18 @@ export function HelpChat({ appName, floating = false }: { appName: string; float
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: next }),
       });
-      const data = await res.json().catch(() => ({ error: "Help is not available right now. Email support instead." }));
-      if (!res.ok) throw new Error(data.error);
-      setMessages([...next, { role: "assistant", content: data.reply }]);
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({ error: "Help is not available right now. Email support instead." }));
+        throw new Error(data.error);
+      }
+      // The answer streams in as plain text: show each piece as it arrives.
+      let reply = "";
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+        reply += chunk.value;
+        setMessages([...next, { role: "assistant", content: reply }]);
+      }
+      if (!reply) throw new Error("No answer came back. Try again.");
     } catch (err) {
       setError((err as Error).message || "Something went wrong. Try again.");
     } finally {
@@ -84,7 +93,7 @@ export function HelpChat({ appName, floating = false }: { appName: string; float
               {m.content}
             </p>
           ))}
-          {busy && <p className="w-fit rounded-lg border bg-surface px-3 py-2 text-muted-foreground">Thinking…</p>}
+          {busy && messages.at(-1)?.role === "user" && <p className="w-fit rounded-lg border bg-surface px-3 py-2 text-muted-foreground">Thinking…</p>}
           {error && <p role="alert" className="text-destructive">{error}</p>}
           <div ref={end} />
         </div>
