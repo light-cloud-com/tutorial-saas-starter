@@ -20,6 +20,21 @@ export function HelpChat({ appName, floating = false }: { appName: string; float
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const loaded = useRef(false);
+
+  // The in-app chat remembers: load the saved conversation the first time it opens.
+  async function onOpenChange(open: boolean) {
+    if (!open || floating || loaded.current) return;
+    loaded.current = true;
+    const res = await fetch("/api/help").catch(() => null);
+    if (res?.ok) setMessages((await res.json()).messages);
+  }
+
+  async function startOver() {
+    await fetch("/api/help", { method: "DELETE" });
+    setMessages([]);
+    setError(null);
+  }
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -60,7 +75,7 @@ export function HelpChat({ appName, floating = false }: { appName: string; float
   }
 
   return (
-    <Sheet>
+    <Sheet onOpenChange={onOpenChange}>
       {floating ? (
         <SheetTrigger className="fixed right-5 bottom-5 z-40 flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-lg hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none [&_svg]:size-5">
           <MessageCircle aria-hidden /> Questions?
@@ -74,6 +89,11 @@ export function HelpChat({ appName, floating = false }: { appName: string; float
         <div className="border-b px-4 py-3 pr-12">
           <SheetTitle className="text-base font-semibold">Ask {appName}</SheetTitle>
           <p className="text-xs text-muted-foreground">Answers come from an AI assistant. It can be wrong.</p>
+          {!floating && messages.length > 0 && (
+            <button type="button" onClick={startOver} disabled={busy} className="mt-1 text-xs text-link hover:underline disabled:opacity-50">
+              Start over
+            </button>
+          )}
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm" aria-live="polite">

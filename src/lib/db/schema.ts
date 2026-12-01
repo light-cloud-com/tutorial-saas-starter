@@ -37,3 +37,18 @@ export const apiKey = pgTable(
   },
   (t) => [index("api_key_organizationId_idx").on(t.organizationId)],
 );
+
+// The in-app help chat's memory: each customer's conversation with the AI agent, oldest first.
+export const helpMessage = pgTable(
+  "help_message",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["user", "assistant"] }).notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("help_message_userId_createdAt_idx").on(t.userId, t.createdAt)],
+);

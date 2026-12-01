@@ -30,3 +30,18 @@ it("reads the new text from one Server-Sent Events line", () => {
   expect(deltaText("")).toBe("");
   expect(deltaText("data: {not json")).toBe("");
 });
+
+it("passes a stream through and hands over the whole text at the end", async () => {
+  const { onStreamEnd } = await import("@/lib/help-history");
+  const encoder = new TextEncoder();
+  const source = new ReadableStream<Uint8Array>({
+    start(c) {
+      for (const part of ["Go to ", "Settings, ", "Members."]) c.enqueue(encoder.encode(part));
+      c.close();
+    },
+  });
+  let saved = "";
+  const out = await new Response(onStreamEnd(source, async (text) => void (saved = text))).text();
+  expect(out).toBe("Go to Settings, Members.");
+  expect(saved).toBe("Go to Settings, Members.");
+});
