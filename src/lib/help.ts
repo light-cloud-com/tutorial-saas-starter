@@ -34,7 +34,8 @@ export async function askAgent(messages: ChatMessage[], task = "help-chat"): Pro
       // Names this kind of request, so the agent's Usage tab shows its cost on its own line.
       "x-lc-task": task,
     },
-    body: JSON.stringify({ model: "gemini-3-flash", messages }),
+    // Low reasoning effort: support answers don't need long thinking, and the first word comes much sooner.
+    body: JSON.stringify({ model: "gemini-3-flash", messages, reasoning_effort: "low" }),
     signal: AbortSignal.timeout(60_000),
   });
 
@@ -54,7 +55,7 @@ export async function streamAgent(messages: ChatMessage[], task = "help-chat"): 
   const res = await fetch(`${ai.url}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${ai.key}`, "Content-Type": "application/json", "x-lc-task": task },
-    body: JSON.stringify({ model: "gemini-3-flash", messages, stream: true }),
+    body: JSON.stringify({ model: "gemini-3-flash", messages, reasoning_effort: "low", stream: true }),
     signal: AbortSignal.timeout(120_000),
   });
   if (!res.ok || !res.body) {
